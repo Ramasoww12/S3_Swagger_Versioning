@@ -1,0 +1,12 @@
+@"
+venv/
+__pycache__/
+*.py[cod]
+db.sqlite3
+.env
+.idea/
+.vscode/
+.pytest_cache/
+.coverage
+htmlcov/
+"@ | Out-File -Encoding utf8 .gitignore

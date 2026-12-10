@@ -1,0 +1,229 @@
+openapi: 3.0.3
+info:
+  title: API Gestionnaire de Contacts
+  version: 1.0.0
+  description: "\n    API REST permettant de gérer les contacts.\n    Cette API propose
+    des fonctionnalités de consultation,\n    de création, de modification et de suppression.\n
+    \   "
+paths:
+  /api/v1/contacts/:
+    get:
+      operationId: v1_contacts_list
+      description: Récupère la liste de tous les contacts.
+      summary: Lister les contacts
+      tags:
+      - Gestion des contacts
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ContactSerializerV1'
+          description: ''
+    post:
+      operationId: v1_contacts_create
+      description: Enregistre un nouveau contact.
+      summary: Créer un contact
+      tags:
+      - Gestion des contacts
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ContactSerializerV1'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ContactSerializerV1'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ContactSerializerV1'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContactSerializerV1'
+          description: ''
+  /api/v1/contacts/{id}/:
+    get:
+      operationId: v1_contacts_retrieve
+      description: Récupère les informations d'un contact.
+      summary: Consulter un contact
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this contact.
+        required: true
+      tags:
+      - Gestion des contacts
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContactSerializerV1'
+          description: ''
+    put:
+      operationId: v1_contacts_update
+      description: Remplace les informations d'un contact.
+      summary: Modifier un contact
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this contact.
+        required: true
+      tags:
+      - Gestion des contacts
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ContactSerializerV1'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ContactSerializerV1'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ContactSerializerV1'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContactSerializerV1'
+          description: ''
+    patch:
+      operationId: v1_contacts_partial_update
+      description: Modifie uniquement les champs transmis.
+      summary: Modifier partiellement un contact
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this contact.
+        required: true
+      tags:
+      - Gestion des contacts
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedContactSerializerV1'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedContactSerializerV1'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedContactSerializerV1'
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContactSerializerV1'
+          description: ''
+    delete:
+      operationId: v1_contacts_destroy
+      description: Supprime un contact.
+      summary: Supprimer un contact
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this contact.
+        required: true
+      tags:
+      - Gestion des contacts
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '204':
+          description: No response body
+components:
+  schemas:
+    ContactSerializerV1:
+      type: object
+      description: Serializer de la première version de l'API.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        nom:
+          type: string
+          maxLength: 100
+        prenom:
+          type: string
+          maxLength: 100
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        telephone:
+          type: string
+          maxLength: 20
+      required:
+      - email
+      - id
+      - nom
+      - prenom
+      - telephone
+    PatchedContactSerializerV1:
+      type: object
+      description: Serializer de la première version de l'API.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        nom:
+          type: string
+          maxLength: 100
+        prenom:
+          type: string
+          maxLength: 100
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        telephone:
+          type: string
+          maxLength: 20
+  securitySchemes:
+    basicAuth:
+      type: http
+      scheme: basic
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: sessionid
