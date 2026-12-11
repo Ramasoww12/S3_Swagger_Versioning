@@ -1,0 +1,58 @@
+
+name: Django CI Pipeline
+
+# Déclenchement automatique
+on:
+  push:
+    branches:
+      - main
+
+  pull_request:
+    branches:
+      - main
+
+# Autorisations minimales
+permissions:
+  contents: read
+
+# Variables d'environnement pour les tests
+env:
+  DJANGO_SECRET_KEY: "ci-test-secret-key-not-for-production"
+  DJANGO_DEBUG: "False"
+  DJANGO_ALLOWED_HOSTS: "localhost,127.0.0.1"
+
+jobs:
+  tests:
+    name: Lint and Django Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. Récupération du code source
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # 2. Installation de Python
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: requirements-dev.txt
+
+      # 3. Installation des dépendances
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+
+      # 4. Vérification de la qualité du code
+      - name: Run Ruff
+        run: ruff check config contacts manage.py
+
+      # 5. Vérification de la configuration Django
+      - name: Django system check
+        run: python manage.py check
+
+      # 6. Exécution des tests automatisés
+      - name: Run Django tests
+        run: python manage.py test contacts
